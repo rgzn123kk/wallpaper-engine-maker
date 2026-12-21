@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.we-env/
+.env
+.env.*
+/output/
+/build/
+*.onnx
+Thumbs.db
+.DS_Store

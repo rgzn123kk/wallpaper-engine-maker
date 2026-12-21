@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "name": "Weighted wind",
+  "group": "animate",
+  "passes": [{"material": "materials/effects/wemwind.json"}],
+  "dependencies": ["materials/effects/wemwind.json", "shaders/effects/wemwind.frag", "shaders/effects/wemwind.vert"]
+}

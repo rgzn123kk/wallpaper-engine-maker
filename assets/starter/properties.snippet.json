@@ -1,0 +1,56 @@
+{
+  "_说明": "把 properties 里的条目按 key 合并进项目的 project.json -> general.properties（先关闭 Wallpaper Engine 编辑器，合并后重新打开项目）。order 从 100 起编号，留间隔方便以后插入。",
+  "properties": {
+    "accent": {
+      "order": 100,
+      "text": "点缀色",
+      "type": "color",
+      "value": "0.72 0.78 1"
+    },
+    "breath": {
+      "order": 101,
+      "text": "呼吸起伏",
+      "type": "bool",
+      "value": true
+    },
+    "breathstrength": {
+      "condition": "breath.value == true",
+      "fraction": true,
+      "max": 2,
+      "min": 0,
+      "order": 102,
+      "precision": 2,
+      "step": 0.1,
+      "text": "呼吸幅度",
+      "type": "slider",
+      "value": 1
+    },
+    "particles": {
+      "fraction": false,
+      "max": 120,
+      "min": 0,
+      "order": 103,
+      "text": "星光粒子数量",
+      "type": "slider",
+      "value": 36
+    },
+    "audioring": {
+      "order": 104,
+      "text": "音频可视化光环",
+      "type": "bool",
+      "value": true
+    },
+    "showclock": {
+      "order": 105,
+      "text": "显示时钟",
+      "type": "bool",
+      "value": true
+    },
+    "showmedia": {
+      "order": 106,
+      "text": "显示媒体信息",
+      "type": "bool",
+      "value": true
+    }
+  }
+}

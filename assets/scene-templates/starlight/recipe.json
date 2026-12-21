@@ -1,0 +1,250 @@
+{
+  "title": "拾星 · Starlight",
+  "source": "sky.png",
+  "preset": "natural",
+  "layers": [
+    {
+      "id": "trailing_hair",
+      "file": "trailing_hair.png",
+      "at": [
+        686,
+        164
+      ],
+      "motion": "hair",
+      "pivot": [
+        857,
+        249
+      ],
+      "parent": "coat",
+      "degrees": 3.6,
+      "period": 4.4,
+      "phase": 0.05
+    },
+    {
+      "id": "ribbon",
+      "file": "ribbon.png",
+      "at": [
+        780,
+        464
+      ],
+      "motion": "hair",
+      "pivot": [
+        816,
+        514
+      ],
+      "parent": "coat",
+      "degrees": 3.1,
+      "period": 4.2,
+      "phase": -0.12
+    },
+    {
+      "id": "coat",
+      "file": "coat.png",
+      "at": [
+        618,
+        386
+      ],
+      "motion": "breath",
+      "lift": 4.2,
+      "period": 4.7,
+      "bleed": 26
+    },
+    {
+      "id": "face",
+      "file": "face.png",
+      "at": [
+        592,
+        106
+      ],
+      "parent": "coat"
+    },
+    {
+      "id": "eyes_open",
+      "file": "eyes_open.png",
+      "at": [
+        620,
+        330
+      ],
+      "motion": "open",
+      "parent": "face"
+    },
+    {
+      "id": "eyes_half",
+      "file": "eyes_half.png",
+      "at": [
+        620,
+        344
+      ],
+      "motion": "half",
+      "parent": "face"
+    },
+    {
+      "id": "eyes_closed",
+      "file": "eyes_closed.png",
+      "at": [
+        620,
+        339
+      ],
+      "motion": "closed",
+      "parent": "face"
+    },
+    {
+      "id": "fringe",
+      "file": "fringe.png",
+      "at": [
+        793,
+        224
+      ],
+      "motion": "hair",
+      "pivot": [
+        813,
+        253
+      ],
+      "degrees": 2,
+      "phase": 0.23,
+      "period": 3.6,
+      "parent": "face"
+    },
+    {
+      "id": "collar",
+      "file": "collar.png",
+      "at": [
+        596,
+        459
+      ],
+      "parent": "coat"
+    },
+    {
+      "id": "upper_arm",
+      "file": "upper_arm.png",
+      "at": [
+        462,
+        552
+      ],
+      "parent": "coat",
+      "motion": "limb",
+      "pivot": [
+        634,
+        601
+      ],
+      "degrees": 1.75,
+      "phase": 0.09,
+      "period": 5.6,
+      "bleed": 26
+    },
+    {
+      "id": "sleeve",
+      "file": "sleeve.png",
+      "at": [
+        392,
+        436
+      ],
+      "motion": "limb",
+      "pivot": [
+        534,
+        680
+      ],
+      "parent": "upper_arm",
+      "degrees": 3.8,
+      "period": 5.6,
+      "phase": -0.12,
+      "bleed": 26
+    },
+    {
+      "id": "palm",
+      "file": "palm.png",
+      "at": [
+        331,
+        367
+      ],
+      "parent": "sleeve",
+      "motion": "limb",
+      "pivot": [
+        455,
+        469
+      ],
+      "degrees": 3,
+      "period": 5.6,
+      "phase": 0.24
+    },
+    {
+      "id": "star",
+      "file": "star.png",
+      "at": [
+        295,
+        199
+      ],
+      "parent": "palm",
+      "motion": "drift",
+      "period": 3.7,
+      "lift": 8
+    },
+    {
+      "id": "reeds",
+      "file": "reeds.png",
+      "at": [
+        0,
+        541
+      ]
+    },
+    {
+      "id": "lights_0",
+      "file": "lights_0.png",
+      "at": [
+        14,
+        425
+      ],
+      "motion": "drift",
+      "period": 5.0,
+      "phase": 0.0,
+      "lift": 16
+    },
+    {
+      "id": "lights_1",
+      "file": "lights_1.png",
+      "at": [
+        34,
+        421
+      ],
+      "motion": "drift",
+      "period": 6.4,
+      "phase": 0.35,
+      "lift": 16
+    }
+  ],
+  "flows": [
+    {
+      "id": "tips",
+      "target": "trailing_hair",
+      "root": [
+        909,
+        297
+      ],
+      "tip": [
+        1156,
+        516
+      ],
+      "polygon": [
+        [
+          898,
+          228
+        ],
+        [
+          1279,
+          278
+        ],
+        [
+          1279,
+          682
+        ],
+        [
+          912,
+          653
+        ]
+      ],
+      "feather": 17,
+      "period": 3.2,
+      "pixels": 9
+    }
+  ]
+}

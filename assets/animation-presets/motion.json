@@ -1,0 +1,26 @@
+{
+  "natural": {
+    "blink": {"gap": 3.6, "down": 0.058, "shut": 0.072, "up": 0.080},
+    "breath": {"lift": 3, "period": 4.4},
+    "hair": {"degrees": 2.2, "period": 3.8},
+    "limb": {"degrees": 2.5, "period": 5.8},
+    "zoom": {"zoom": 0.009, "period": 9.0},
+    "drift": {"lift": 12, "period": 8.0}
+  },
+  "calm": {
+    "blink": {"gap": 4.8, "down": 0.065, "shut": 0.085, "up": 0.09},
+    "breath": {"lift": 2, "period": 5.6},
+    "hair": {"degrees": 1.4, "period": 5.2},
+    "limb": {"degrees": 1.6, "period": 7},
+    "zoom": {"zoom": 0.006, "period": 11.0},
+    "drift": {"lift": 8, "period": 11.0}
+  },
+  "breeze": {
+    "blink": {"gap": 3.2, "down": 0.050, "shut": 0.062, "up": 0.070},
+    "breath": {"lift": 4, "period": 4.1},
+    "hair": {"degrees": 4.8, "period": 3.3},
+    "limb": {"degrees": 4.0, "period": 5.2},
+    "zoom": {"zoom": 0.013, "period": 7.2},
+    "drift": {"lift": 18, "period": 7.0}
+  }
+}

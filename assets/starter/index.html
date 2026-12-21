@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>壁纸标题</title>
+<!--
+  星浴风格 Web 壁纸起手模板（Wallpaper Engine web wallpaper）
+  用法：整个 starter 文件夹复制成新项目，把 bg.jpg 换成你的底图，改标题与配色。
+  约定：
+    - 所有 wallpaper* API 只在脚本顶层注册一次（不要放进 onload / setTimeout / Promise）
+    - 循环只用 requestAnimationFrame，并按用户 FPS 设置限帧；没有变化就跳过绘制
+    - 不要给 <html> 设 transform / filter（WE 自己要用）
+    - 资源全部用相对路径，离线可运行
+-->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0d24; }
+  #stage { position: fixed; inset: 0; overflow: hidden; }
+  /* 底图：inset 留出余量给呼吸 / 摇摆，不露边 */
+  #bg {
+    position: absolute; inset: -4%;
+    background: #0a0d24 url("bg.jpg") center 42% / cover no-repeat;
+    transform-origin: 50% 60%;
+    will-change: transform;
+  }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 95% at 50% 45%, rgba(0,0,0,0) 55%, rgba(6,10,40,.42) 100%);
+  }
+  .hud {
+    position: absolute; pointer-events: none; user-select: none; color: #fff;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    text-shadow: 0 1px 14px rgba(70,90,200,.60);
+  }
+  #clock { left: 3vw; top: 4vh; }
+  #clock .time { font-size: 4.4vh; font-weight: 300; line-height: 1; letter-spacing: .03em; }
+  #clock .date { margin-top: .7vh; font-size: 1.8vh; opacity: .82; letter-spacing: .08em; }
+  /* 媒体卡片：不用 backdrop-filter（底下画面一直在动，模糊会反复重算） */
+  #media {
+    left: 3vw; top: 12.5vh; display: flex; align-items: center; gap: 1.1vh;
+    max-width: 24vw; padding: .9vh 1.4vh .9vh .9vh; border-radius: 1.3vh;
+    background: linear-gradient(135deg, rgba(24,30,72,.44), rgba(14,18,48,.36));
+    border: 1px solid rgba(255,255,255,.14);
+    opacity: 0; transition: opacity .5s ease;
+  }
+  #media.on { opacity: 1; }
+  #cover { width: 5.2vh; height: 5.2vh; border-radius: .9vh; object-fit: cover; background: rgba(255,255,255,.10); flex: none; }
+  #cover:not([src]) { visibility: hidden; }
+  #meta { min-width: 0; }
+  #title { font-size: 1.65vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #artist { margin-top: .45vh; font-size: 1.25vh; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <canvas id="fx"></canvas>
+  <div id="shade"></div>
+  <div id="clock" class="hud"><div class="time">--:--</div><div class="date"></div></div>
+  <div id="media" class="hud">
+    <img id="cover" alt="">
+    <div id="meta"><div id="title"></div><div id="artist"></div></div>
+  </div>
+</div>
+<script>
+'use strict';
+
+/* ================= 0. 设置：默认值必须与 project.json 里的属性默认值一致 ================= */
+const settings = {
+  fps: 30,                 // applyGeneralProperties 到达前的安全上限
+  accent: 'rgb(184,199,255)',
+  breath: true,
+  breathStrength: 1,
+  particles: 36,
+  audioring: true,
+  showclock: true,
+  showmedia: true
+};
+
+const TAU = Math.PI * 2;
+
+/* ================= 1. DOM ================= */
+const bg = document.getElementById('bg');
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+const clockEl = document.getElementById('clock');
+const timeEl = clockEl.querySelector('.time');
+const dateEl = clockEl.querySelector('.date');
+const mediaEl = document.getElementById('media');
+const coverEl = document.getElementById('cover');
+const titleEl = document.getElementById('title');
+const artistEl = document.getElementById('artist');
+
+let cw = 0, ch = 0;
+let dirty = true;          // 需要重绘一帧画布
+let paused = false;
+
+/* ================= 2. 工具 ================= */
+function toRgb(valueStr) {
+  const n = String(valueStr).split(' ');
+  const c = n.map(function (v) { return Math.ceil(Math.min(Math.max(parseFloat(v) || 0, 0), 1) * 255); });
+  return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+}
+
+/* ================= 3. 用户属性 / 通用属性 / 暂停 ================= */
+window.wallpaperPropertyListener = {
+  applyUserProperties: function (properties) {
+    if (properties.accent) {
+      settings.accent = toRgb(properties.accent.value);
+      dirty = true;
+    }
+    if (properties.breath) settings.breath = properties.breath.value;
+    if (properties.breathstrength) settings.breathStrength = properties.breathstrength.value;
+    if (properties.particles) {
+      settings.particles = Math.max(0, Math.round(properties.particles.value));
+      syncParticles();
+    }
+    if (properties.audioring) { settings.audioring = properties.audioring.value; dirty = true; }
+    if (properties.showclock) {
+      settings.showclock = properties.showclock.value;
+      clockEl.style.display = settings.showclock ? '' : 'none';
+    }
+    if (properties.showmedia) {
+      settings.showmedia = properties.showmedia.value;
+      mediaEl.style.display = settings.showmedia ? '' : 'none';
+      renderMedia();
+    }
+  },
+  applyGeneralProperties: function (properties) {
+    if (properties.fps) settings.fps = Math.max(1, properties.fps);
+  },
+  setPaused: function (isPaused) {
+    paused = !!isPaused;   // rAF / CSS 动画会被 WE 挂起，这里只记录状态
+  }
+};
+
+/* ================= 4. 媒体信息（SMTC） ================= */
+const MI = window.wallpaperMediaIntegration;   // PLAYBACK_PLAYING=1 PAUSED=2 STOPPED=0
+const media = { enabled: true, title: '', artist: '', thumb: '', state: 0 };
+
+function renderMedia() {
+  const show = settings.showmedia && media.enabled && !!media.title && media.state !== MI.PLAYBACK_STOPPED;
+  mediaEl.classList.toggle('on', !!show);
+  titleEl.textContent = media.title || '';
+  artistEl.textContent = media.artist || '';
+  if (media.thumb && !media.thumb.endsWith(',')) coverEl.src = media.thumb;
+  else coverEl.removeAttribute('src');
+}
+
+window.wallpaperRegisterMediaStatusListener(function (event) {
+  media.enabled = !!event.enabled;
+  if (!media.enabled) {
+    media.title = ''; media.artist = ''; media.thumb = ''; media.state = 0;
+  }
+  renderMedia();
+});
+window.wallpaperRegisterMediaPropertiesListener(function (event) {
+  media.title = event.title || '';
+  media.artist = event.artist || '';
+  renderMedia();
+});
+window.wallpaperRegisterMediaPlaybackListener(function (event) {
+  media.state = event.state;
+  renderMedia();
+});
+window.wallpaperRegisterMediaThumbnailListener(function (event) {
+  media.thumb = event.thumbnail || '';
+  renderMedia();
+});
+
+/* ================= 5. 音频（128 个值：0-63 左声道，64-127 右声道，低频在前） ================= */
+let audio = new Array(128).fill(0);
+let audioAge = 99;          // 距上次收到音频数据的秒数
+let peak = 0.001;           // 自动增益用的近期最大音量
+const levels = new Float32Array(64);   // 平滑后的 64 段柱高（0-1）
+
+window.wallpaperRegisterAudioListener(function (audioArray) {
+  audio = audioArray;
+  audioAge = 0;
+});
+
+/* ================= 6. 粒子 / 涟漪 ================= */
+const particles = [];
+function makeParticle(anywhere) {
+  return {
+    x: Math.random(),
+    y: anywhere ? Math.random() : 1.02 + Math.random() * 0.08,
+    s: 0.9 + Math.random() * 2.3,        // 半径，按 1080p 像素计
+    vy: 0.010 + Math.random() * 0.028,   // 每秒上升的屏幕高度比例
+    ws: 0.4 + Math.random() * 0.9,       // 左右摆动速度
+    ph: Math.random() * TAU,
+    tw: 0.8 + Math.random() * 2.2        // 闪烁速度
+  };
+}
+function syncParticles() {
+  while (particles.length < settings.particles) particles.push(makeParticle(true));
+  if (particles.length > settings.particles) particles.length = settings.particles;
+  dirty = true;
+}
+
+const ripples = [];
+window.addEventListener('click', function (e) {
+  if (ripples.length >= 5) ripples.shift();
+  ripples.push({ x: e.clientX, y: e.clientY, t: 0 });
+  dirty = true;
+});
+
+/* ================= 7. 尺寸 ================= */
+function resize() {
+  cw = window.innerWidth;   // devicePixelRatio 恒为 1，不要乘
+  ch = window.innerHeight;
+  canvas.width = cw;
+  canvas.height = ch;
+  dirty = true;
+}
+window.addEventListener('resize', resize);
+
+/* ================= 8. 绘制 ================= */
+function drawRing() {
+  const cx = cw * 0.5, cy = ch * 0.47;
+  const baseR = Math.min(cw, ch) * 0.31;
+  const maxLen = Math.min(cw, ch) * 0.075;
+  ctx.strokeStyle = settings.accent;
+  ctx.lineWidth = Math.max(1.5, Math.min(cw, ch) * 0.0022);
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * TAU - Math.PI / 2;
+    const len = 2 + levels[i] * maxLen;
+    const c = Math.cos(a), s = Math.sin(a);
+    ctx.moveTo(cx + c * baseR, cy + s * baseR);
+    ctx.lineTo(cx + c * (baseR + len), cy + s * (baseR + len));
+  }
+  ctx.stroke();             // 64 根同色短线合成一条路径，一次描边
+  ctx.globalAlpha = 1;
+}
+
+function drawParticles(now, elapsed) {
+  const scale = ch / 1080;
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  ctx.beginPath();
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.y -= p.vy * elapsed;
+    if (p.y < -0.03) { p.y = 1.03; p.x = Math.random(); p.ph = Math.random() * TAU; }
+    const x = (p.x + Math.sin(now * p.ws + p.ph) * 0.010) * cw;
+    const y = p.y * ch;
+    const s = p.s * scale * (0.70 + 0.30 * Math.sin(now * p.tw + p.ph * 2));
+    ctx.moveTo(x + s, y);
+    ctx.arc(x, y, s, 0, TAU);
+  }
+  ctx.fill();               // 所有粒子一次填充
+}
+
+function drawRipples(elapsed) {
+  const base = Math.min(cw, ch);
+  const life = 1.4;
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i];
+    r.t += elapsed;
+    if (r.t >= life) { ripples.splice(i, 1); continue; }
+    const k = r.t / life;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, base * (0.015 + k * 0.14), 0, TAU);
+    ctx.strokeStyle = 'rgba(200,225,255,' + (0.45 * (1 - k)).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1, base * 0.0018 * (1 - k * 0.6));
+    ctx.stroke();
+  }
+}
+
+/* ================= 9. 呼吸 / 摇摆（只改 transform，走合成器） ================= */
+let breathOnScreen = false;
+function applyBreath(now) {
+  if (!settings.breath) {
+    if (breathOnScreen) { bg.style.transform = ''; breathOnScreen = false; }
+    return;
+  }
+  breathOnScreen = true;
+  const a = settings.breathStrength;
+  const wave = Math.sin(now * 1.05);                      // 约 6 秒一个来回
+  const s = 1 + 0.008 * a * (0.5 + 0.5 * wave);
+  const ty = 0.22 * a * wave;                             // %
+  const rot = 0.20 * Math.sin(now * 0.33);                // deg
+  bg.style.transform = 'translate3d(0,' + ty.toFixed(3) + '%,0) scale(' + s.toFixed(4) + ') rotate(' + rot.toFixed(3) + 'deg)';
+}
+
+/* ================= 10. 时钟（每秒只改一次文本，不触发画布重绘） ================= */
+let lastMinuteKey = '';
+function updateClock() {
+  if (!settings.showclock) return;
+  const d = new Date();
+  const hh = d.getHours(), mm = d.getMinutes();
+  const key = hh + ':' + mm;
+  if (key === lastMinuteKey) return;
+  lastMinuteKey = key;
+  timeEl.textContent = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  const mo = d.getMonth() + 1, dd = d.getDate();
+  dateEl.textContent = (mo < 10 ? '0' : '') + mo + '/' + (dd < 10 ? '0' : '') + dd;
+}
+
+/* ================= 11. 主循环（限帧 + 没事不画） ================= */
+let last = performance.now() / 1000;
+let lastDraw = last;
+let fpsAcc = 0;
+
+function frame() {
+  window.requestAnimationFrame(frame);
+
+  const now = performance.now() / 1000;
+  const dt = Math.min(now - last, 1);     // 暂停恢复后时钟会跳，先夹住
+  last = now;
+
+  fpsAcc += dt;
+  const interval = 1 / settings.fps;
+  if (fpsAcc < interval) return;
+  fpsAcc %= interval;
+
+  const elapsed = Math.min(now - lastDraw, 0.25);   // 距上次真正绘制的秒数
+  lastDraw = now;
+
+  updateClock();
+  applyBreath(now);
+
+  /* ---- 音频：自动增益（随近期峰值缩放）+ 平滑（升快降慢） ---- */
+  audioAge += elapsed;
+  const receiving = audioAge < 0.5;
+  let loudest = 0;
+  for (let i = 0; i < 128; i++) if (audio[i] > loudest) loudest = audio[i];
+  peak = Math.max(loudest, peak * Math.exp(-0.5 * elapsed), 0.001);
+
+  let ringMoving = false;
+  if (settings.audioring) {
+    const rise = 1 - Math.exp(-30 * elapsed);
+    const fall = 1 - Math.exp(-8 * elapsed);
+    for (let i = 0; i < 64; i++) {
+      const v = (audio[i] + audio[i + 64]) * 0.5;
+      const target = receiving ? Math.min(1, Math.sqrt(v / peak)) : 0;
+      const diff = target - levels[i];
+      if (Math.abs(diff) < 0.004) {
+        levels[i] = target;             // 差距太小：落定，免得永不停止
+      } else {
+        levels[i] += diff * (diff > 0 ? rise : fall);
+        ringMoving = true;
+      }
+    }
+  }
+
+  const hasParticles = particles.length > 0;
+  const hasRipples = ripples.length > 0;
+
+  /* 画面静止（无粒子、光环已落定、无涟漪）且没有属性/尺寸变化 → 整帧跳过 */
+  if (!hasParticles && !ringMoving && !hasRipples && !dirty) return;
+  dirty = false;
+
+  ctx.clearRect(0, 0, cw, ch);
+  if (settings.audioring) drawRing();
+  if (hasParticles) drawParticles(now, elapsed);
+  if (hasRipples) drawRipples(elapsed);
+}
+
+/* ================= 12. 启动 ================= */
+resize();
+syncParticles();
+window.requestAnimationFrame(frame);
+</script>
+</body>
+</html>
