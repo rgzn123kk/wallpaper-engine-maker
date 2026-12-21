@@ -19,10 +19,10 @@ metadata:
 - **高级**。多段手臂和腿可直接用父子枢轴联动。需要原生网格、骨骼或已有 Puppet 时读 [骨骼与权重](references/character-rigging.md)。新建 Puppet 网格和最终权重需要编辑器。脚本接口和绑定见 [SceneScript](references/scenescript.md)。
 - **交付**。给出可编辑工程目录、属性、实际完成的检查和仍需处理的接缝或遮挡。能使用 WE 时用独立窗口验证自己生成的项目，避免切换桌面。区分文件检查、引擎预览和编辑器保存结果。
 
-内置原创样例 `assets/scene-templates/starlight/recipe.json` 展示三帧眨眼、随风发梢、围巾、呼吸和肩肘腕联动。用新输出路径执行。
+内置[《樱花心语》人物配方](assets/scene-templates/sakura/recipe.json)演示眨眼、发丝风场、双手与信封联动、花瓣漂移。带音频频谱、时钟、媒体信息和点击涟漪的完整工程见 [GitHub 发布页](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)。构建人物示例时使用新的输出路径。
 
 ```powershell
-python scripts/scene_builder.py assets/scene-templates/starlight/recipe.json "out"
+python scripts/scene_builder.py assets/scene-templates/sakura/recipe.json "out"
 python scripts/scene_validator.py "out"
 ```
 

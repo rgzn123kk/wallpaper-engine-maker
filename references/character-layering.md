@@ -39,4 +39,4 @@ python scripts/scene_builder.py "prepared" "scene-reviewed"
 
 `mask_generator.py` 可选，用来预检或修正选区，输出 `id.png`。在配方里删掉原选区字段，改成 `"mask":"masks/sleeve.png"`，将 `expand` 和 `feather` 设为 0，避免对导出的蒙版重复处理。注意路径必须在配方目录内。
 
-观察发丝是否误含脸部，手指是否缺失，活动层和补底是否留有轮廓。可在 `prepared` 修整同尺寸 PNG 或调整 `layers.json` 后直接构建。LaMa 按局部选区处理，细节复杂的大面积缺失容易模糊。分割需先给出位置，分离结果需视觉复核。可运行的分层配方见 `assets/scene-templates/starlight/recipe.json`。
+观察发丝是否误含脸部，手指是否缺失，活动层和补底是否留有轮廓。可在 `prepared` 修整同尺寸 PNG 或调整 `layers.json` 后直接构建。LaMa 按局部选区处理，细节复杂的大面积缺失容易模糊。分割需先给出位置，分离结果需视觉复核。可运行的分层配方见[《樱花心语》人物示例](../assets/scene-templates/sakura/recipe.json)。

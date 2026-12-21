@@ -2,9 +2,13 @@
 
 把插画做成可编辑的 Wallpaper Engine 动态壁纸。这个 AI 技能把制作步骤、Python 脚本、SceneScript 和 Web 模板放在一起，既能从一张图开始，也能接手已有工程。
 
-![拾星动态预览，人物眨眼，发梢和围巾随风摆动，手掌托着星星](docs/starlight.gif)
+![未寄的信 · 樱花心语。女孩手捧信封，樱花飘落，心形频谱随音乐起伏](docs/sakura.webp)
 
-**《拾星 · Starlight》** 使用仓库自带的 [分层素材与配方](assets/scene-templates/starlight/recipe.json) 生成。17 个图层组成一个原生 Scene，眨眼、发丝风力、呼吸幅度、肢体摆幅和光点漂移可以分别调节。
+**《未寄的信 · 樱花心语》** 是一幅可交互的 4K 原生 Scene 壁纸。女孩眨眼时，手中的信封随呼吸轻轻起伏。播放音乐，右侧心形频谱随节奏展开，曲名和歌手显示在时钟下方。点击画面，樱花会从涟漪中心绽开。
+
+[下载完整工程（39.5 MB）](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v2.0.0/letter-in-bloom-sakura.zip) · [观看 14 秒配乐演示](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v2.0.0/letter-in-bloom-sakura.mp4) · [查看原图](assets/scene-templates/sakura/letter.webp) · [查看分层配方](assets/scene-templates/sakura/recipe.json)
+
+完整工程包含 226 个图层和 19 项设置。解压后，用 Wallpaper Engine 编辑器打开 `letter-in-bloom-sakura/project.json`。演示视频使用预设的音频和点击事件。实际壁纸响应系统声音与鼠标操作，不会自动播放配乐。媒体信息和进度取决于播放器提供的数据。
 
 ## 可以做什么
 
@@ -17,7 +21,11 @@
 
 ## 作为 AI 技能使用
 
-把仓库根目录放入助手的技能目录，保留文件夹名 `wallpaper-engine-maker`，让 [SKILL.md](SKILL.md) 位于该文件夹第一层。在 Windows 上使用 Codex 时，可将仓库克隆到 `$HOME\.codex\skills\wallpaper-engine-maker`。已有同名技能时先备份或比较版本。
+把仓库根目录放入助手的技能目录，保留文件夹名 `wallpaper-engine-maker`，让 [SKILL.md](SKILL.md) 位于该文件夹第一层。在 Windows 上使用 Codex 时，可用 PowerShell 执行下面的命令。已有同名技能时先备份或比较版本。
+
+```powershell
+git clone https://github.com/rgzn123kk/wallpaper-engine-maker.git "$HOME\.codex\skills\wallpaper-engine-maker"
+```
 
 准备好有权使用的插画后，可以这样提出需求。
 
@@ -25,18 +33,20 @@
 
 > 用 $wallpaper-engine-maker 做一张 Web 壁纸。在画面右侧加音频环和时钟，播放音乐时显示曲名与歌手，点击时泛起涟漪。为每个效果提供独立开关。
 
-## 在本地跑通《拾星》
+## 在本地构建《樱花心语》人物示例
 
-在仓库根目录使用 Python 3.10 或更高版本。示例自带分层 PNG，生成和检查工程时无需启动 Wallpaper Engine。
+仓库内的精简配方有 12 个图层，适合学习眼帧切换、局部发丝风场、双手与信封联动、花瓣漂移。心形频谱、时钟、媒体信息和点击效果请看[完整版](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)。
+
+进入仓库根目录，使用 Python 3.10 或更高版本执行下列命令。示例自带分层 PNG，生成和检查工程时无需启动 Wallpaper Engine。
 
 ```powershell
 python -m pip install "Pillow>=10" numpy
-python scripts/scene_builder.py assets/scene-templates/starlight/recipe.json output/starlight
-python scripts/scene_validator.py output/starlight
-python scripts/we_tool.py inspect output/starlight
+python scripts/scene_builder.py assets/scene-templates/sakura/recipe.json output/sakura
+python scripts/scene_validator.py output/sakura
+python scripts/we_tool.py inspect output/sakura
 ```
 
-成功后，使用 Wallpaper Engine 编辑器打开 `output/starlight/project.json`。构建器会保留已有目录。再次运行时请换一个新的输出路径。
+成功后，使用 Wallpaper Engine 编辑器打开 `output/sakura/project.json`。构建器会保留已有目录。再次运行时请换一个新的输出路径。
 
 如果只有一张图，可以先用下面的命令预览缓慢推近和光点漂移。
 
@@ -52,3 +62,7 @@ python scripts/scene_builder.py "picture.jpg" output/first-scene
 - Windows 独立窗口取帧需要 `pywin32` 和正在运行的 Wallpaper Engine。文件校验只检查工程结构，最终效果请以引擎预览为准。
 
 Web 模板在 [assets/starter](assets/starter/) 中。复制到新目录后，补入自己的 `bg.jpg`，按 [Web 制作指南](references/web-creation.md) 配置属性。媒体信息的可用性取决于播放器及系统媒体会话。
+
+## 许可与素材
+
+技能代码、脚本和配方采用 [MIT 许可证](LICENSE)。《樱花心语》的插画、衍生图像和预览素材不包含在代码授权中。原图文件标注为《【哲风壁纸】二次元-信封.webp》，画师署名与转载授权尚未核实。完整工程附带的 Noto Serif SC 字体按包内 `fonts/OFL.txt` 授权。

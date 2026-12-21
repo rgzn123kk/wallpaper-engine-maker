@@ -1,0 +1,29 @@
+{
+  "title": "未寄的信 · 樱花心语（人物示例）",
+  "source": "letter.webp",
+  "background": "background.png",
+  "preset": "natural",
+  "layers": [
+    {"id": "left_half", "file": "left_2.png", "at": [455, 768], "motion": "half"},
+    {"id": "left_closed", "file": "left_4.png", "at": [455, 768], "motion": "closed"},
+    {"id": "right_half", "file": "right_2.png", "at": [1127, 361], "motion": "half"},
+    {"id": "right_closed", "file": "right_4.png", "at": [1127, 361], "motion": "closed"},
+    {
+      "id": "grip", "file": "grip.png", "at": [769, 827], "bleed": 38,
+      "motion": "limb", "pivot": [1910, 1750], "degrees": 0.27, "period": 6.6, "phase": 0.12
+    },
+    {"id": "gleam", "file": "gleam.png", "at": [1359, 1353], "parent": "grip"},
+    {"id": "flower_a", "file": "sakura.png", "at": [3104, 1344], "motion": "drift", "period": 7.2, "lift": 48},
+    {"id": "petal_a", "file": "silk0.png", "at": [2702, 461], "motion": "drift", "period": 6.6, "phase": 0.27, "lift": 51},
+    {"id": "petal_b", "file": "silk1.png", "at": [2304, 1756], "motion": "drift", "period": 8.1, "phase": 0.73, "lift": 65},
+    {"id": "petal_c", "file": "silk2.png", "at": [3496, 1168], "motion": "drift", "period": 6.3, "phase": 0.54, "lift": 38},
+    {"id": "petal_d", "file": "silk1.png", "at": [235, 1472], "motion": "drift", "period": 8.8, "phase": 0.34, "lift": 42}
+  ],
+  "flows": [
+    {
+      "id": "ends", "target": "background", "mask": "hair.png",
+      "root": [968, 0], "tip": [952, 1440], "feather": 2,
+      "pixels": 12, "period": 4.6, "phase": 0.08
+    }
+  ]
+}
