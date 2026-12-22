@@ -1,6 +1,6 @@
-# Wallpaper Engine Maker v2.2.0
+# Wallpaper Engine Maker v2.2.1
 
-本版更新了[素材筛选](references/material-eligibility.md)、[人物拆层](references/character-layering.md)和[眨眼制作](references/eye-animation.md)指南，补充了如何判断素材能否复用、何时需要原创绘制，以及如何检查眼帧衔接。
+心形预设默认联动频谱、信封和星芒。此前更新了[素材筛选](references/material-eligibility.md)、[人物拆层](references/character-layering.md)和[眨眼制作](references/eye-animation.md)指南，补充了如何判断素材能否复用、何时需要原创绘制，以及如何检查眼帧衔接。
 
 把插画做成可编辑的 Wallpaper Engine 动态壁纸。这个 AI 技能把制作步骤、Python 脚本、SceneScript 和 Web 模板放在一起，既能从一张图开始，也能接手已有工程。
 
