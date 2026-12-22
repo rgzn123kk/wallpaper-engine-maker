@@ -1,4 +1,4 @@
 interface:
   display_name: "Wallpaper Engine 动态壁纸制作"
-  short_description: "制作原生 Scene 人物动画与 Web 动态壁纸，检查项目和工坊包"
+  short_description: "制作原生 Scene 人物动画、音频光环与 Web 壁纸，检查项目和工坊包"
   default_prompt: "用 $wallpaper-engine-maker 把我的插画做成带眨眼、发丝飘动和手臂联动的原生 Scene 壁纸。"

@@ -52,6 +52,35 @@ def check_controller(script, objects, properties):
         number(track["period"], 0.3, 120, "period")
 
 
+def check_ring(objects, properties, projection):
+    script = objects["ring_frame"]["visible"]["script"]
+    marker = "const config = "
+    require(marker in script and all("export function " + hook + "(" in script for hook in
+            ("init", "update", "applyUserProperties", "mediaPropertiesChanged", "mediaTimelineChanged"))
+            and "engine.registerAudioBuffers(" in script, "Missing ring controller or event hook")
+    config = json.JSONDecoder().raw_decode(script.split(marker, 1)[1])[0]
+    count = config["bands"]
+    require(type(count) is int and count in (16, 32, 64), "Invalid ring band count")
+    require(all(config[key] == projection[key] for key in ("width", "height")), "Ring canvas mismatch")
+    controls = {"ring_enabled", "ring_clock", "ring_media", "ring_ripples", "ring_gain"}
+    require(controls == set(config["defaults"]) == {key for key in properties if key.startswith("ring_")},
+            "Ring control mismatch")
+    for name in controls:
+        expected = "slider" if name == "ring_gain" else "bool"
+        require(properties[name]["type"] == expected, f"Invalid ring setting: {name}")
+    models = {"ring_frame": "ring_frame", "ring_panel": "ring_panel"}
+    models.update({f"ring_{side}{index}": "ring_beam" for side in ("l", "r") for index in range(count)})
+    models.update({f"ring_wave{index}": "ring_wave" for index in range(4)})
+    labels = {"ring_clock", "ring_date", "ring_title", "ring_artist"}
+    names = [obj["name"] for obj in objects.values() if obj["name"].startswith("ring_")]
+    require(set(names) == set(models) | labels, "Missing or unexpected ring layer")
+    for name in labels:
+        label = objects[name]
+        require(isinstance(label["text"], str) and label["font"] and label["pointsize"] > 0
+                and "image" not in label and not label.get("effects"), f"Invalid text layer: {name}")
+    return models, labels, controls
+
+
 def validate(root):
     project = read_json(local(root, "project.json"))
     require(project["type"] == "scene" and project["file"] == "scene.json", "Expected a native scene")
@@ -69,6 +98,11 @@ def validate(root):
         else:
             require(item["type"] == "bool" and type(item["value"]) is bool, f"Unexpected control: {key}")
     objects, ids = {}, set()
+    models, labels, controls = {}, set(), set()
+    if any(key.startswith("ring_") for key in properties):
+        lookup = {obj["name"]: obj for obj in scene["objects"]}
+        models, labels, controls = check_ring(lookup, properties, projection)
+    sizes = {}
     for obj in scene["objects"]:
         name = identifier(obj["name"])
         require(name not in objects and obj["id"] not in ids, f"Duplicate object ID/name: {name}")
@@ -77,11 +111,18 @@ def validate(root):
         for key in ("angles", "scale", "origin"):
             coordinates = list(map(float, obj[key].split()))
             require(len(coordinates) == 3 and all(map(math.isfinite, coordinates)), f"{name}: bad {key}")
+        if name in labels:
+            continue
+        token = models.get(name, name)
+        if name in models:
+            require(obj["image"] == f"models/{token}.json", f"Wrong ring model: {name}")
         model = read_json(local(root, obj["image"]))
         material = read_json(local(root, model["material"]))
         render = material["passes"][0]
-        require(render["shader"] == "genericimage2" and render["textures"] == [name], f"Material mismatch: {name}")
-        size = check_texture(root, name)
+        require(render["shader"] == "genericimage2" and render["textures"] == [token], f"Material mismatch: {name}")
+        if token not in sizes:
+            sizes[token] = check_texture(root, token)
+        size = sizes[token]
         require((model["width"], model["height"]) == size == tuple(map(float, obj["size"].split())),
                 f"Model size mismatch: {name}")
         if name == "background":
@@ -102,12 +143,14 @@ def validate(root):
             require(check_texture(root, settings["textures"][1]) == size, f"Misaligned flow mask: {name}")
             require(settings["constantshadervalues"]["gain"]["user"] in properties, "Wind gain is unbound")
     visible = objects["background"]["visible"]
+    motion_properties = set(properties) - controls
+    motion_layers = set(objects) - set(models) - labels
     if isinstance(visible, dict):
-        check_controller(visible["script"], objects, properties)
+        check_controller(visible["script"], motion_layers, motion_properties)
     else:
-        require(not properties or set(properties) == {"hairpower"} and len(ids) > len(objects),
+        require(not motion_properties or motion_properties == {"hairpower"} and len(ids) > len(objects),
                 "Missing motion controller")
-    return f"{len(objects)} images, {len(ids) - len(objects)} effects, {len(properties)} controls"
+    return f"{len(objects)} layers, {len(ids) - len(objects)} effects, {len(properties)} controls"
 
 
 def main():

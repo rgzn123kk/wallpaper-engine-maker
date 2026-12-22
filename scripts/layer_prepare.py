@@ -169,6 +169,8 @@ def prepare(recipe, root, out, model_dir=None):
         flow_weights(mask, flow).save(path)
         manifest["flows"].append({"id": name, "target": target, "pixels": flow.get("pixels", 4),
                                   "period": flow.get("period", 4), "phase": flow.get("phase", 0)})
+    if "audio_ring" in recipe:
+        manifest["audio_ring"] = recipe["audio_ring"]
     write_json(out / "layers.json", manifest)
     return manifest
 

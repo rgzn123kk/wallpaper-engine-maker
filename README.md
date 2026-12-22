@@ -1,4 +1,6 @@
-# Wallpaper Engine Maker
+# Wallpaper Engine Maker v2.2.0
+
+本版更新了[素材筛选](references/material-eligibility.md)、[人物拆层](references/character-layering.md)和[眨眼制作](references/eye-animation.md)指南，补充了如何判断素材能否复用、何时需要原创绘制，以及如何检查眼帧衔接。
 
 把插画做成可编辑的 Wallpaper Engine 动态壁纸。这个 AI 技能把制作步骤、Python 脚本、SceneScript 和 Web 模板放在一起，既能从一张图开始，也能接手已有工程。
 
@@ -15,7 +17,8 @@
 | 任务 | 制作方式 | 从这里开始 |
 | --- | --- | --- |
 | 让插画动起来 | 用蒙版限制发梢和衣料的运动范围，用眼部帧做眨眼，按肩、肘、腕的层级控制手臂 | [原生 Scene](references/scene-creation.md) · [拆层与补图](references/character-layering.md) |
-| 给桌面加音乐交互 | 在 Web 模板中接入音频环、时钟、媒体信息、粒子和点击涟漪 | [Web 制作](references/web-creation.md) · [效果配方](references/recipes.md) |
+| 给原生 Scene 加音乐交互 | 在插画或分层工程中加入心形、圆形双声道频谱，按需开启时钟、媒体信息和点击涟漪 | [光环制作](references/audio-ring.md) |
+| 制作 Web 音乐壁纸 | 在 Web 模板中接入音频环、时钟、媒体信息、粒子和点击涟漪 | [Web 制作](references/web-creation.md) · [效果配方](references/recipes.md) |
 | 检查已有壁纸 | 读取项目类型、可调属性和图层结构，列出或解包有权使用的 `scene.pkg` | [工程结构](references/scene-wallpaper.md) |
 | 预览和排查问题 | 检查材质、贴图、效果依赖和控制器，在 Windows 上用独立窗口采样 | [构建与验收](references/scene-creation.md#引擎实测与导入) |
 
@@ -35,23 +38,23 @@ git clone https://github.com/rgzn123kk/wallpaper-engine-maker.git "$HOME\.codex\
 
 ## 在本地构建《樱花心语》人物示例
 
-仓库内的精简配方有 12 个图层，适合学习眼帧切换、局部发丝风场、双手与信封联动、花瓣漂移。心形频谱、时钟、媒体信息和点击效果请看[完整版](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)。
+仓库内的精简配方有 12 个图层，适合学习眼帧切换、局部发丝风场、双手与信封联动、花瓣漂移。v2.1.0 新增原生音频光环。下面的命令会在人物配方上叠加粉色心形频谱、时钟、媒体信息和点击涟漪。去掉 `--ring heart` 可单独构建人物。顶部演示的花朵点击特效和装饰由[定制完整版](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)提供。
 
 进入仓库根目录，使用 Python 3.10 或更高版本执行下列命令。示例自带分层 PNG，生成和检查工程时无需启动 Wallpaper Engine。
 
 ```powershell
 python -m pip install "Pillow>=10" numpy
-python scripts/scene_builder.py assets/scene-templates/sakura/recipe.json output/sakura
+python scripts/scene_builder.py assets/scene-templates/sakura/recipe.json output/sakura --ring heart
 python scripts/scene_validator.py output/sakura
 python scripts/we_tool.py inspect output/sakura
 ```
 
 成功后，使用 Wallpaper Engine 编辑器打开 `output/sakura/project.json`。构建器会保留已有目录。再次运行时请换一个新的输出路径。
 
-如果只有一张图，可以先用下面的命令预览缓慢推近和光点漂移。
+如果只有一张图，可以用下面的命令生成带圆形频谱的壁纸。调整颜色、位置、频段数或给旧工程添加光环，请看[光环制作指南](references/audio-ring.md)。
 
 ```powershell
-python scripts/scene_builder.py "picture.jpg" output/first-scene
+python scripts/scene_builder.py "picture.jpg" output/first-scene --ring circle
 ```
 
 ## 人物动画与依赖

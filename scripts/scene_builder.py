@@ -3,36 +3,19 @@ import argparse
 import json
 import random
 import shutil
-import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw, ImageOps
 
 from layer_prepare import prepare
-from scene_common import ASSETS, identifier, load_image, new_directory, number, point, read_json, write_json
+from scene_common import ASSETS, identifier, image_model, load_image, new_directory, number, point, read_json, texture, write_json
+from scene_ring import add_ring, options
 
 CONTROLS = {"breath": "breathpower", "zoom": "breathpower", "hair": "hairpower",
             "limb": "limbpower", "drift": "driftpower"}
 LABELS = {"breathpower": "呼吸幅度 (%)", "hairpower": "发丝与风力 (%)", "limbpower": "肢体摆幅 (%)",
           "eyeblink": "自然眨眼", "driftpower": "光点漂移 (%)"}
-
-
-def texture(out, name, image):
-    directory = out / "materials"
-    directory.mkdir(exist_ok=True)
-    image = image.convert("RGBA")
-    width, height = image.size
-    pixels = image.tobytes()
-    image.save(directory / (name + ".png"))
-    write_json(directory / (name + ".tex-json"), {"nonpoweroftwo": True, "nomip": True,
-                                                 "clampuvs": True, "format": "rgba8888"})
-    with (directory / (name + ".tex")).open("wb") as stream:
-        stream.write(b"TEXV0005\x00TEXI0001\x00")
-        stream.write(struct.pack("<7I", 0, 2, width, height, width, height, 0xff000000))
-        stream.write(b"TEXB0003\x00")
-        stream.write(struct.pack("<Ii6I", 1, -1, 1, width, height, 0, len(pixels), len(pixels)))
-        stream.write(pixels)
 
 
 def controller(manifest):
@@ -126,7 +109,7 @@ def wind(out, prepared, size, flow, bounds, effect_id):
             "passes": [{"textures": [None, token], "constantshadervalues": settings}]}
 
 
-def build(prepared, out):
+def build(prepared, out, ring=None):
     data = read_json(prepared / "layers.json")
     props, script = controller(data)
     size = tuple(data["size"])
@@ -168,13 +151,7 @@ def build(prepared, out):
         width, height = cropped.size
         center_x = (bounds[0] + bounds[2]) / 2
         center_y = size[1] - (bounds[1] + bounds[3]) / 2
-        texture(out, name, cropped)
-        material = f"materials/{name}.json"
-        model = f"models/{name}.json"
-        write_json(out / material, {"passes": [{"blending": "translucent", "combos": {"version": 2},
-                   "depthtest": "disabled", "depthwrite": "disabled", "cullmode": "nocull",
-                   "shader": "genericimage2", "textures": [name]}]})
-        write_json(out / model, {"material": material, "width": width, "height": height, "nopadding": True})
+        model = image_model(out, name, cropped)
         obj = {"id": index, "image": model, "name": name, "size": f"{width} {height}",
                "origin": f"{center_x} {center_y} 0", "angles": "0 0 0", "scale": "1 1 1",
                "visible": visible, "alignment": "center", "locktransforms": False}
@@ -191,6 +168,9 @@ def build(prepared, out):
     write_json(out / "project.json", {"title": data["title"], "type": "scene", "file": "scene.json",
                "preview": "preview.jpg", "general": {"properties": props}})
     ImageOps.fit(preview.convert("RGB"), (512, 512), Image.Resampling.LANCZOS).save(out / "preview.jpg", quality=92)
+    if ring is not None or "audio_ring" in data:
+        spec = options(ring) if ring is not None else data["audio_ring"]
+        return len(objects) + add_ring(out, spec)
     return len(objects)
 
 
@@ -222,6 +202,7 @@ def main():
     parser.add_argument("input", type=Path, help="Image for quick mode, recipe JSON or prepared folder")
     parser.add_argument("out", type=Path)
     parser.add_argument("--models", type=Path)
+    parser.add_argument("--ring", help="heart, circle or path to a JSON file. Overrides recipe audio_ring")
     parser.add_argument("--preset", choices=["natural", "calm", "breeze"], help="Image/recipe preset")
     args = parser.parse_args()
     with new_directory(args.out) as out, TemporaryDirectory() as scratch:
@@ -237,8 +218,8 @@ def main():
             prepare(recipe, args.input.parent, prepared, args.models)
         else:
             quick(args.input, prepared, args.preset or "natural")
-        count = build(prepared, out)
-    print(f"Built {count} image layers -> {args.out / 'project.json'}")
+        count = build(prepared, out, args.ring)
+    print(f"Built {count} layers -> {args.out / 'project.json'}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+{
+  "shape": "heart",
+  "radius": 0.17,
+  "bands": 64,
+  "color": "#DF6F97",
+  "ink": "#85415F",
+  "sensitivity": 100,
+  "clock": true,
+  "media": true,
+  "ripples": true
+}
