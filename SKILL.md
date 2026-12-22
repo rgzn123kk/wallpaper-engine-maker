@@ -2,7 +2,7 @@
 name: wallpaper-engine-maker
 description: 制作和改造 Wallpaper Engine（WE）原生 Scene 或 Web 动态壁纸。适用于从插画拆层、人物眨眼、头发飘动、肢体联动、Puppet Warp 骨骼辅助、SceneScript、音频可视化、心形或圆形音频光环、音乐频谱、时钟、媒体信息、点击涟漪、自定义属性，以及检查 project.json、scene.pkg 和创意工坊壁纸。Use for Wallpaper Engine scene and web wallpapers.
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   short-description: Wallpaper Engine 原生 Scene 人物动画、音频光环与 Web 壁纸制作
 ---
 
@@ -15,7 +15,7 @@ metadata:
 先读 [素材适用性判定](references/material-eligibility.md) 和 [制作和验证](references/scene-creation.md)。制作前查看用户素材，按“适合加 · 可用通用 / 程序化素材”“适合加 · 必须原创或取自原画”“不适合加 · 直接放弃”给每个候选元素分类，同时记录“元素 / 加或不加 / 来源 / 理由”决策表。内部状态可使用 `direct_reuse`、`reuse_after_cleanup`、`original_required`、`reject`。没有通过判定的素材不能进入最终工程，判定不加的元素不能留下图层、贴图、脚本、属性或说明文字残留。识别遮挡、关节、左右眼范围与发束方向。由你标注实际像素坐标并执行脚本，避免让用户手写配方。取样图缩放过时先换算回原图。
 
 - **快速**。一张图可直接用 `python scripts/scene_builder.py "picture.jpg" "out"` 生成缓慢推近和光点漂移。用户需要单张图的局部动效时用 [分层和蒙版](references/character-layering.md) 的 `flows`。
-- **音频光环**。人物动画和音乐交互可以在同一原生 Scene 中完成。读 [光环制作](references/audio-ring.md)，根据留白和画面主色选择位置、大小和配色。构建时用 `--ring heart` 加粉色心形频谱、时钟、媒体和涟漪，或用 `--ring circle` 加圆形频谱。已有本工具生成的基础工程用 `scene_ring.py` 另存后添加。
+- **音频光环**。人物动画和音乐交互可以在同一原生 Scene 中完成。读 [光环制作](references/audio-ring.md)，根据留白和画面主色选择位置、大小和配色。构建时用 `--ring heart` 加樱花心形频谱、节拍信封与星芒、时钟、媒体和涟漪，或用 `--ring circle` 加圆形频谱。已有本工具生成的基础工程用 `scene_ring.py` 另存后添加。
 - **精细**。根据 [拆图、选区与补图](references/character-layering.md) 创建配方。按需读 [眨眼](references/eye-animation.md)、[头发](references/hair-animation.md) 和 [肢体联动](references/body-animation.md)。先检查生成的图层，再构建工程。现成透明部件只有在素材判定表允许时才能直接引用。动画关键部件没有可靠的同姿态素材时，按原创部件重建，不要用拉伸、镜像或拼贴伪造状态。
 - **高级**。多段手臂和腿可直接用父子枢轴联动。需要原生网格、骨骼或已有 Puppet 时读 [骨骼与权重](references/character-rigging.md)。新建 Puppet 网格和最终权重需要编辑器。脚本接口和绑定见 [SceneScript](references/scenescript.md)。
 - **交付**。给出可编辑工程目录、属性、实际完成的检查和仍需处理的接缝或遮挡。能使用 WE 时用独立窗口验证自己生成的项目，避免切换桌面。区分文件检查、引擎预览和编辑器保存结果。
