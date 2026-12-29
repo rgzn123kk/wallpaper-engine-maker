@@ -2,7 +2,7 @@
 name: wallpaper-engine-maker
 description: 制作和改造 Wallpaper Engine（WE）原生 Scene 或 Web 动态壁纸。适用于从插画拆层、人物眨眼、头发飘动、肢体联动、Puppet Warp 骨骼辅助、SceneScript、音频可视化、心形或圆形音频光环、音乐频谱、时钟、媒体信息、点击涟漪、自定义属性，以及检查 project.json、scene.pkg 和创意工坊壁纸。Use for Wallpaper Engine scene and web wallpapers.
 metadata:
-  version: "2.2.1"
+  version: "1.1.1"
   short-description: Wallpaper Engine 原生 Scene 人物动画、音频光环与 Web 壁纸制作
 ---
 
@@ -20,7 +20,7 @@ metadata:
 - **高级**。多段手臂和腿可直接用父子枢轴联动。需要原生网格、骨骼或已有 Puppet 时读 [骨骼与权重](references/character-rigging.md)。新建 Puppet 网格和最终权重需要编辑器。脚本接口和绑定见 [SceneScript](references/scenescript.md)。
 - **交付**。给出可编辑工程目录、属性、实际完成的检查和仍需处理的接缝或遮挡。能使用 WE 时用独立窗口验证自己生成的项目，避免切换桌面。区分文件检查、引擎预览和编辑器保存结果。
 
-内置[《樱花心语》人物配方](assets/scene-templates/sakura/recipe.json)演示眨眼、发丝风场、双手与信封联动、花瓣漂移。带音频频谱、时钟、媒体信息和点击涟漪的完整工程见 [GitHub 发布页](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)。构建人物示例时使用新的输出路径。
+内置[《樱花心语》人物配方](assets/scene-templates/sakura/recipe.json)演示眨眼、发丝风场、双手与信封联动、花瓣漂移。带音频频谱、时钟、媒体信息和点击涟漪的完整工程见 [GitHub 发布页](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v1.0.0)。构建人物示例时使用新的输出路径。
 
 ```powershell
 python scripts/scene_builder.py assets/scene-templates/sakura/recipe.json "out" --ring heart
