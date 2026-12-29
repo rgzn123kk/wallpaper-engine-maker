@@ -1,4 +1,4 @@
-# Wallpaper Engine Maker v2.2.1
+# Wallpaper Engine Maker v1.1.1
 
 心形预设默认联动频谱、信封和星芒。此前更新了[素材筛选](references/material-eligibility.md)、[人物拆层](references/character-layering.md)和[眨眼制作](references/eye-animation.md)指南，补充了如何判断素材能否复用、何时需要原创绘制，以及如何检查眼帧衔接。
 
@@ -8,7 +8,7 @@
 
 **《未寄的信 · 樱花心语》** 是一幅可交互的 4K 原生 Scene 壁纸。女孩眨眼时，手中的信封随呼吸轻轻起伏。播放音乐，右侧心形频谱随节奏展开，曲名和歌手显示在时钟下方。点击画面，樱花会从涟漪中心绽开。
 
-[下载完整工程（39.5 MB）](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v2.0.0/letter-in-bloom-sakura.zip) · [观看 14 秒配乐演示](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v2.0.0/letter-in-bloom-sakura.mp4) · [查看原图](assets/scene-templates/sakura/letter.webp) · [查看分层配方](assets/scene-templates/sakura/recipe.json)
+[下载完整工程（39.5 MB）](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v1.0.0/letter-in-bloom-sakura.zip) · [观看 14 秒配乐演示](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/download/v1.0.0/letter-in-bloom-sakura.mp4) · [查看原图](assets/scene-templates/sakura/letter.webp) · [查看分层配方](assets/scene-templates/sakura/recipe.json)
 
 完整工程包含 226 个图层和 19 项设置。解压后，用 Wallpaper Engine 编辑器打开 `letter-in-bloom-sakura/project.json`。演示视频使用预设的音频和点击事件。实际壁纸响应系统声音与鼠标操作，不会自动播放配乐。媒体信息和进度取决于播放器提供的数据。
 
@@ -38,7 +38,7 @@ git clone https://github.com/rgzn123kk/wallpaper-engine-maker.git "$HOME\.codex\
 
 ## 在本地构建《樱花心语》人物示例
 
-仓库内的精简配方有 12 个图层，适合学习眼帧切换、局部发丝风场、双手与信封联动、花瓣漂移。v2.1.0 新增原生音频光环。下面的命令会在人物配方上叠加粉色心形频谱、时钟、媒体信息和点击涟漪。去掉 `--ring heart` 可单独构建人物。顶部演示的花朵点击特效和装饰由[定制完整版](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v2.0.0)提供。
+仓库内的精简配方有 12 个图层，适合学习眼帧切换、局部发丝风场、双手与信封联动、花瓣漂移。v1.1.0 新增原生音频光环。下面的命令会在人物配方上叠加粉色心形频谱、时钟、媒体信息和点击涟漪。去掉 `--ring heart` 可单独构建人物。顶部演示的花朵点击特效和装饰由[定制完整版](https://github.com/rgzn123kk/wallpaper-engine-maker/releases/tag/v1.0.0)提供。
 
 进入仓库根目录，使用 Python 3.10 或更高版本执行下列命令。示例自带分层 PNG，生成和检查工程时无需启动 Wallpaper Engine。
 
